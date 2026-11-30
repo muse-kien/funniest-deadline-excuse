@@ -2,7 +2,7 @@
 // entry.txt must be UTF-8 text of 1 to 120 characters, not only whitespace,
 // and a single line. Run: node test.mjs
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, readFileSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -10,6 +10,8 @@ const EXPECTED =
   "My dog didn't eat my draft; he read it, sighed, and now I need 48 hours to earn back his respect.";
 
 const outDir = mkdtempSync(join(tmpdir(), "excuse-test-"));
+let failed = 0;
+try {
 execFileSync(process.execPath, ["main.ts"], {
   env: { ...process.env, OUTPUT_DIR: outDir },
   stdio: "inherit",
@@ -47,10 +49,14 @@ if (!existsSync(entryPath)) {
   console.log(`Raw file bytes: ${raw.length} (incl. trailing newline: ${text.endsWith("\n")})`);
 }
 
-let failed = 0;
+let failedCount = 0;
 for (const c of checks) {
   console.log(`${c.ok ? "PASS" : "FAIL"}  ${c.name} — ${c.detail}`);
-  if (!c.ok) failed++;
+  if (!c.ok) failedCount++;
 }
-console.log(failed === 0 ? `All ${checks.length} checks passed.` : `${failed} check(s) failed.`);
+console.log(failedCount === 0 ? `All ${checks.length} checks passed.` : `${failedCount} check(s) failed.`);
+failed = failedCount;
+} finally {
+  rmSync(outDir, { recursive: true, force: true });
+}
 process.exit(failed === 0 ? 0 : 1);

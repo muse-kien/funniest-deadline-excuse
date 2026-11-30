@@ -12,7 +12,10 @@ import { join } from "node:path";
 const EXCUSE =
   "My dog didn't eat my draft; he read it, sighed, and now I need 48 hours to earn back his respect.";
 
-const outDir = process.env.OUTPUT_DIR ?? "/output";
+const outDir =
+  process.env.MAKEFUN_OUTPUT_DIR?.trim() ||
+  process.env.OUTPUT_DIR?.trim() ||
+  "/output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), EXCUSE + "\n", "utf8");
+writeFileSync(join(outDir, "entry.txt"), EXCUSE, "utf8");
 console.log(`Wrote entry.txt (${EXCUSE.length} characters) to ${outDir}`);
